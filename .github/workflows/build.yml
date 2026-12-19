@@ -1,0 +1,18 @@
+name: Build IPA
+on: [workflow_dispatch, push]
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile
+        run: |
+          mkdir -p Payload/GoogleAI.app
+          cp Info.plist Payload/GoogleAI.app/
+          xcrun --sdk iphoneos swiftc -parse-as-library -target arm64-apple-ios15.0 -sdk "$(xcrun --sdk iphoneos --show-sdk-path)" -O main.swift -o Payload/GoogleAI.app/GoogleAI
+          codesign --force --sign - Payload/GoogleAI.app
+          zip -qr GoogleAI.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GoogleAI-IPA
+          path: GoogleAI.ipa
